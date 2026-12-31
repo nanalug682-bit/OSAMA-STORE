@@ -9,106 +9,47 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
- background:#0c0c0c;
- color:#fff;
- font-family:Arial,sans-serif;
- padding-bottom:85px;
-}
-header{
- background:#151515;
- padding:18px;
- border-bottom:1px solid #b88b32;
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
+body{background:#0c0c0c;color:#fff;font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:#151515;padding:18px;border-bottom:1px solid #b88b32;display:flex;justify-content:space-between;align-items:center}
 .logo{color:#e4b94f;font-size:22px;font-weight:bold}
 .logo small{display:block;color:#aaa;font-size:12px;margin-top:5px}
 .menu{color:#e4b94f;font-size:24px}
-.hero{
- margin:18px;
- padding:25px 20px;
- background:linear-gradient(135deg,#292013,#111);
- border:1px solid #8c692c;
- border-radius:16px;
-}
+.hero{margin:18px;padding:25px 20px;background:linear-gradient(135deg,#292013,#111);border:1px solid #8c692c;border-radius:16px}
 .hero h2{color:#e9bd58;margin-bottom:12px}
 .hero p{color:#ccc;line-height:1.8;font-size:14px}
-.hero button{
- margin-top:18px;
- background:#d7a943;
- color:#111;
- border:0;
- padding:12px 22px;
- border-radius:8px;
- font-weight:bold;
-}
+.hero button{margin-top:18px;background:#d7a943;color:#111;border:0;padding:12px 22px;border-radius:8px;font-weight:bold}
 .section{padding:18px}
 .section h3{color:#e5b84f;margin-bottom:16px}
-.grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-.service{
- background:#191919;
- border:1px solid #333;
- border-radius:12px;
- padding:17px 10px;
- text-align:center;
- cursor:pointer;
-}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{background:#191919;border:1px solid #333;border-radius:12px;padding:17px 10px;text-align:center;cursor:pointer}
 .service .emoji{font-size:30px;margin-bottom:12px}
 .service h4{color:#e7bd60;font-size:14px}
 .service p{font-size:11px;color:#aaa;margin-top:8px}
-.products{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-.product{
- background:#191919;
- border:1px solid #333;
- border-radius:12px;
- overflow:hidden;
-}
-.product img{
- width:100%;
- height:125px;
- object-fit:cover;
- background:#222;
-}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:#191919;border:1px solid #333;border-radius:12px;overflow:hidden}
+.product img{width:100%;height:125px;object-fit:cover;background:#222}
 .product div{padding:12px}
 .product h4{font-size:13px;margin-bottom:9px}
 .price{color:#e5b84f;font-weight:bold;font-size:13px}
-.product button{
- width:100%;
- margin-top:10px;
- padding:9px;
- border:0;
- border-radius:7px;
- background:#d7a943;
- font-weight:bold;
-}
-.bottom{
- position:fixed;
- bottom:0;
- width:100%;
- background:#171717;
- border-top:1px solid #594522;
- display:flex;
- justify-content:space-around;
- padding:13px 5px;
-}
-.bottom button{
- background:none;
- border:0;
- color:#ccc;
- font-size:12px;
-}
+.product button{width:100%;margin-top:10px;padding:9px;border:0;border-radius:7px;background:#d7a943;font-weight:bold}
+.bottom{position:fixed;bottom:0;width:100%;background:#171717;border-top:1px solid #594522;display:flex;justify-content:space-around;padding:13px 5px;z-index:5}
+.bottom button{background:none;border:0;color:#ccc;font-size:12px}
 .bottom button.active{color:#e5b84f}
 footer{text-align:center;color:#777;padding:25px;font-size:12px}
+
+/* نموذج الطلب */
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:20;overflow-y:auto;padding:20px}
+.modal-content{background:#171717;border:1px solid #b88b32;border-radius:15px;padding:20px;margin:25px auto;max-width:450px}
+.modal-content h3{color:#e5b84f;margin-bottom:18px;text-align:center}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;color:#ddd;font-size:13px;margin-bottom:7px}
+.form-group input,.form-group select{width:100%;padding:13px;background:#0c0c0c;color:white;border:1px solid #555;border-radius:8px;font-size:14px;outline:none}
+.form-group input:focus,.form-group select:focus{border-color:#d7a943}
+.form-buttons{display:flex;gap:10px;margin-top:18px}
+.form-buttons button{flex:1;padding:13px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.submit-btn{background:#d7a943;color:#111}
+.cancel-btn{background:#333;color:white}
+#formMessage{text-align:center;font-size:13px;margin-top:12px;color:#e5b84f}
 </style>
 </head>
 
@@ -122,7 +63,7 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
  <div class="menu">☰</div>
 </header>
 
-<section class="hero">
+<section class="hero" id="home">
  <h2>مرحباً بك في أسامة ستور</h2>
  <p>
  وجهتك لبيع وشراء الهواتف الذكية وخدمات الصيانة
@@ -139,19 +80,16 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
    <h4>صيانة الجوالات</h4>
    <p>اطلب صيانة هاتفك</p>
   </div>
-
   <div class="service" onclick="requestService('شراء جوال')">
    <div class="emoji">📱</div>
    <h4>بيع الجوالات</h4>
    <p>تصفح الهواتف المتوفرة</p>
   </div>
-
   <div class="service" onclick="requestService('بيع هاتفي')">
    <div class="emoji">💰</div>
    <h4>بيع هاتفك لنا</h4>
    <p>اعرض هاتفك للبيع</p>
   </div>
-
   <div class="service" onclick="requestService('إكسسوارات')">
    <div class="emoji">🎧</div>
    <h4>الإكسسوارات</h4>
@@ -179,6 +117,41 @@ footer{text-align:center;color:#777;padding:25px;font-size:12px}
  <button onclick="requestService('تواصل مع المتجر')">☎️ تواصل</button>
 </nav>
 
+<!-- نافذة الطلب -->
+<div class="modal" id="orderModal">
+ <div class="modal-content">
+  <h3>تأكيد طلبك من أسامة ستور</h3>
+
+  <form id="orderForm">
+   <div class="form-group">
+    <label>الاسم</label>
+    <input type="text" id="customerName" required placeholder="اكتب اسمك">
+   </div>
+
+   <div class="form-group">
+    <label>رقم الهاتف</label>
+    <input type="tel" id="customerPhone" required placeholder="رقم هاتفك">
+   </div>
+
+   <div class="form-group">
+    <label>الولاية والمدينة</label>
+    <input type="text" id="customerLocation" required placeholder="مثال: الخرطوم - أم درمان">
+   </div>
+
+   <div class="form-group">
+    <label>المنتج المطلوب أو الخدمة</label>
+    <input type="text" id="customerProduct" required placeholder="اسم المنتج أو الخدمة">
+   </div>
+
+   <div class="form-buttons">
+    <button type="submit" class="submit-btn" id="submitOrder">تأكيد إرسال الطلب</button>
+    <button type="button" class="cancel-btn" onclick="closeOrder()">إلغاء</button>
+   </div>
+   <p id="formMessage"></p>
+  </form>
+ </div>
+</div>
+
 <script>
 function showSection(id){
  if(id==='home'){
@@ -189,13 +162,68 @@ function showSection(id){
 }
 
 function requestService(type){
- alert('طلب: '+type+'\nسيتم تجهيز نموذج الطلب في الخطوة القادمة.');
+ document.getElementById('customerProduct').value=type;
+ document.getElementById('formMessage').textContent='';
+ document.getElementById('orderModal').style.display='block';
 }
+
+function closeOrder(){
+ document.getElementById('orderModal').style.display='none';
+}
+
+document.getElementById('orderForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+
+ const button=document.getElementById('submitOrder');
+ const message=document.getElementById('formMessage');
+
+ const order={
+  name:document.getElementById('customerName').value.trim(),
+  phone:document.getElementById('customerPhone').value.trim(),
+  location:document.getElementById('customerLocation').value.trim(),
+  product:document.getElementById('customerProduct').value.trim()
+ };
+
+ if(!order.name||!order.phone||!order.location||!order.product){
+  message.textContent='يرجى تعبئة جميع البيانات.';
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent='جاري إرسال الطلب...';
+ message.textContent='';
+
+ try{
+  const response=await fetch('/api/orders',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(order)
+  });
+
+  const result=await response.json();
+
+  if(!response.ok){
+   throw new Error(result.message||'تعذر إرسال الطلب');
+  }
+
+  message.textContent='تم إرسال طلبك بنجاح.';
+  document.getElementById('orderForm').reset();
+
+  setTimeout(closeOrder,1800);
+
+ }catch(error){
+  message.textContent='تعذر إرسال الطلب. حاول مرة أخرى.';
+ }finally{
+  button.disabled=false;
+  button.textContent='تأكيد إرسال الطلب';
+ }
+});
 
 async function loadProducts(){
  try{
   const response=await fetch('/api/products');
   if(!response.ok)return;
+
   const products=await response.json();
   const list=document.getElementById('productList');
   list.innerHTML='';
@@ -218,7 +246,7 @@ async function loadProducts(){
 
    const button=document.createElement('button');
    button.textContent='اطلب الآن';
-   button.onclick=()=>requestService('شراء '+(p.name||'منتج'));
+   button.onclick=()=>requestService(p.name||'منتج');
 
    content.append(name,price,button);
    card.append(img,content);
