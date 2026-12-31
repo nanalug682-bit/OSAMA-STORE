@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>OSAMA STORE | أسامة ستور</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#0c0c0c;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ padding-bottom:85px;
+}
+header{
+ background:#151515;
+ padding:18px;
+ border-bottom:1px solid #b88b32;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{color:#e4b94f;font-size:22px;font-weight:bold}
+.logo small{display:block;color:#aaa;font-size:12px;margin-top:5px}
+.menu{color:#e4b94f;font-size:24px}
+.hero{
+ margin:18px;
+ padding:25px 20px;
+ background:linear-gradient(135deg,#292013,#111);
+ border:1px solid #8c692c;
+ border-radius:16px;
+}
+.hero h2{color:#e9bd58;margin-bottom:12px}
+.hero p{color:#ccc;line-height:1.8;font-size:14px}
+.hero button{
+ margin-top:18px;
+ background:#d7a943;
+ color:#111;
+ border:0;
+ padding:12px 22px;
+ border-radius:8px;
+ font-weight:bold;
+}
+.section{padding:18px}
+.section h3{color:#e5b84f;margin-bottom:16px}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.service{
+ background:#191919;
+ border:1px solid #333;
+ border-radius:12px;
+ padding:17px 10px;
+ text-align:center;
+ cursor:pointer;
+}
+.service .emoji{font-size:30px;margin-bottom:12px}
+.service h4{color:#e7bd60;font-size:14px}
+.service p{font-size:11px;color:#aaa;margin-top:8px}
+.products{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.product{
+ background:#191919;
+ border:1px solid #333;
+ border-radius:12px;
+ overflow:hidden;
+}
+.product img{
+ width:100%;
+ height:125px;
+ object-fit:cover;
+ background:#222;
+}
+.product div{padding:12px}
+.product h4{font-size:13px;margin-bottom:9px}
+.price{color:#e5b84f;font-weight:bold;font-size:13px}
+.product button{
+ width:100%;
+ margin-top:10px;
+ padding:9px;
+ border:0;
+ border-radius:7px;
+ background:#d7a943;
+ font-weight:bold;
+}
+.bottom{
+ position:fixed;
+ bottom:0;
+ width:100%;
+ background:#171717;
+ border-top:1px solid #594522;
+ display:flex;
+ justify-content:space-around;
+ padding:13px 5px;
+}
+.bottom button{
+ background:none;
+ border:0;
+ color:#ccc;
+ font-size:12px;
+}
+.bottom button.active{color:#e5b84f}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">
+  OSAMA STORE
+  <small>أسامة ستور | عالم الجوالات</small>
+ </div>
+ <div class="menu">☰</div>
+</header>
+
+<section class="hero">
+ <h2>مرحباً بك في أسامة ستور</h2>
+ <p>
+ وجهتك لبيع وشراء الهواتف الذكية وخدمات الصيانة
+ والإكسسوارات. كل خدمات الجوالات في مكان واحد.
+ </p>
+ <button onclick="showSection('services')">اكتشف خدماتنا</button>
+</section>
+
+<section class="section" id="services">
+ <h3>خدماتنا</h3>
+ <div class="grid">
+  <div class="service" onclick="requestService('صيانة جوالات')">
+   <div class="emoji">🔧</div>
+   <h4>صيانة الجوالات</h4>
+   <p>اطلب صيانة هاتفك</p>
+  </div>
+
+  <div class="service" onclick="requestService('شراء جوال')">
+   <div class="emoji">📱</div>
+   <h4>بيع الجوالات</h4>
+   <p>تصفح الهواتف المتوفرة</p>
+  </div>
+
+  <div class="service" onclick="requestService('بيع هاتفي')">
+   <div class="emoji">💰</div>
+   <h4>بيع هاتفك لنا</h4>
+   <p>اعرض هاتفك للبيع</p>
+  </div>
+
+  <div class="service" onclick="requestService('إكسسوارات')">
+   <div class="emoji">🎧</div>
+   <h4>الإكسسوارات</h4>
+   <p>مستلزمات الهواتف</p>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="products">
+ <h3>أحدث المنتجات</h3>
+ <div class="products" id="productList">
+  <p style="color:#aaa;font-size:13px">سيتم تحميل المنتجات من المتجر.</p>
+ </div>
+</section>
+
+<footer>
+ OSAMA STORE © 2026
+ <p style="margin-top:8px">بيع • شراء • صيانة الجوالات</p>
+</footer>
+
+<nav class="bottom">
+ <button class="active" onclick="showSection('home')">🏠 الرئيسية</button>
+ <button onclick="showSection('products')">📱 المنتجات</button>
+ <button onclick="showSection('services')">🔧 الصيانة</button>
+ <button onclick="requestService('تواصل مع المتجر')">☎️ تواصل</button>
+</nav>
+
+<script>
+function showSection(id){
+ if(id==='home'){
+  window.scrollTo({top:0,behavior:'smooth'});
+  return;
+ }
+ document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function requestService(type){
+ alert('طلب: '+type+'\nسيتم تجهيز نموذج الطلب في الخطوة القادمة.');
+}
+
+async function loadProducts(){
+ try{
+  const response=await fetch('/api/products');
+  if(!response.ok)return;
+  const products=await response.json();
+  const list=document.getElementById('productList');
+  list.innerHTML='';
+
+  products.forEach(p=>{
+   const card=document.createElement('div');
+   card.className='product';
+
+   const img=document.createElement('img');
+   img.src=p.image||'';
+   img.alt=p.name||'منتج';
+
+   const content=document.createElement('div');
+   const name=document.createElement('h4');
+   name.textContent=p.name||'منتج';
+
+   const price=document.createElement('p');
+   price.className='price';
+   price.textContent=(p.price||0)+' جنيه سوداني';
+
+   const button=document.createElement('button');
+   button.textContent='اطلب الآن';
+   button.onclick=()=>requestService('شراء '+(p.name||'منتج'));
+
+   content.append(name,price,button);
+   card.append(img,content);
+   list.appendChild(card);
+  });
+ }catch(error){
+  console.log('تعذر تحميل المنتجات');
+ }
+}
+
+loadProducts();
+</script>
+
+</body>
+</html>
