@@ -18,11 +18,13 @@ const ADMIN_ID = String(process.env.ADMIN_ID || "");
 
 const DATA = path.join(__dirname, "data");
 
-if (!fs.existsSync(DATA)) fs.mkdirSync(DATA);
+if (!fs.existsSync(DATA)) fs.mkdirSync(DATA, { recursive: true });
 
 function read(file, fallback) {
   const p = path.join(DATA, file);
-  if (!fs.existsSync(p)) fs.writeFileSync(p, JSON.stringify(fallback));
+  if (!fs.existsSync(p)) {
+    fs.writeFileSync(p, JSON.stringify(fallback, null, 2));
+  }
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
 
@@ -36,76 +38,270 @@ function write(file, value) {
 let products = read("products.json", []);
 let orders = read("orders.json", []);
 
-let bot;
+const bot = TOKEN
+  ? new TelegramBot(TOKEN, { polling: true })
+  : null;
 
-if (TOKEN) {
-  bot = new TelegramBot(TOKEN, { polling: true });
+const sessions = new Map();
 
+function isAdmin(msg) {
+  return String(msg.chat.id) === ADMIN_ID;
+}
+
+function adminOnly(msg) {
+  if (!isAdmin(msg)) {
+    bot.sendMessage(msg.chat.id, "غير مصرح لك باستخدام هذا الأمر.");
+    return false;
+  }
+  return true;
+}
+
+if (bot) {
   bot.onText(/^\/start$/, msg => {
     bot.sendMessage(
       msg.chat.id,
-      "أهلاً بك في OSAMA STORE 📱\nبيع وشراء وصيانة الجوالات."
+      "أهلاً بك في OSAMA STORE 📱\n\nبيع وشراء وصيانة الجوالات."
     );
   });
 
   bot.onText(/^\/admin$/, msg => {
-    if (String(msg.chat.id) !== ADMIN_ID) return;
+    if (!adminOnly(msg)) return;
 
     bot.sendMessage(msg.chat.id,
-      "لوحة إدارة أسامة ستور\n\n" +
+      "👑 لوحة إدارة أسامة ستور\n\n" +
+      "/addproduct - إضافة منتج\n" +
+      "/products - عرض المنتجات\n" +
+      "/deleteproduct - حذف منتج\n" +
+      "/orders - الطلبات\n" +
       "/stats - الإحصائيات\n" +
-      "/products - المنتجات\n" +
-      "/orders - الطلبات"
+      "/cancel - إلغاء العملية"
     );
   });
 
   bot.onText(/^\/stats$/, msg => {
-    if (String(msg.chat.id) !== ADMIN_ID) return;
+    if (!adminOnly(msg)) return;
 
     bot.sendMessage(msg.chat.id,
-      "📊 إحصائيات المتجر\n" +
+      "📊 إحصائيات المتجر\n\n" +
       "المنتجات: " + products.length + "\n" +
       "الطلبات: " + orders.length
     );
   });
 
   bot.onText(/^\/products$/, msg => {
-    if (String(msg.chat.id) !== ADMIN_ID) return;
+    if (!adminOnly(msg)) return;
+
+    if (!products.length) {
+      return bot.sendMessage(msg.chat.id, "لا توجد منتجات حالياً.");
+    }
+
+    products.forEach(p => {
+      bot.sendMessage(msg.chat.id,
+        "📱 " + p.name + "\n" +
+        "رقم المنتج: " + p.id + "\n" +
+        "السعر: " + p.price + " جنيه سوداني\n" +
+        "الحالة: " + p.condition
+      );
+    });
+  });
+
+  bot.onText(/^\/addproduct$/, msg => {
+    if (!adminOnly(msg)) return;
+
+    sessions.set(String(msg.chat.id), {
+      step: "name",
+      product: {}
+    });
 
     bot.sendMessage(msg.chat.id,
-      "عدد المنتجات: " + products.length
+      "➕ إضافة منتج جديد\n\nأرسل اسم المنتج:"
+    );
+  });
+
+  bot.onText(/^\/deleteproduct$/, msg => {
+    if (!adminOnly(msg)) return;
+
+    sessions.set(String(msg.chat.id), {
+      step: "delete"
+    });
+
+    bot.sendMessage(msg.chat.id,
+      "أرسل رقم المنتج الذي تريد حذفه.\nاستخدم /products لمعرفة الأرقام."
     );
   });
 
   bot.onText(/^\/orders$/, msg => {
-    if (String(msg.chat.id) !== ADMIN_ID) return;
+    if (!adminOnly(msg)) return;
 
-    bot.sendMessage(msg.chat.id,
-      "عدد الطلبات: " + orders.length
-    );
+    if (!orders.length) {
+      return bot.sendMessage(msg.chat.id, "لا توجد طلبات حالياً.");
+    }
+
+    orders.slice(-10).reverse().forEach(o => {
+      bot.sendMessage(msg.chat.id,
+        "📦 طلب رقم: " + o.id + "\n" +
+        "الاسم: " + o.name + "\n" +
+        "الهاتف: " + o.phone + "\n" +
+        "النوع: " + o.type + "\n" +
+        "التفاصيل: " + o.details + "\n" +
+        "الحالة: " + o.status
+      );
+    });
+  });
+
+  bot.onText(/^\/cancel$/, msg => {
+    if (!adminOnly(msg)) return;
+
+    sessions.delete(String(msg.chat.id));
+    bot.sendMessage(msg.chat.id, "تم إلغاء العملية.");
+  });
+
+  bot.on("message", async msg => {
+    if (!msg.chat || !isAdmin(msg)) return;
+
+    const chatId = String(msg.chat.id);
+    const session = sessions.get(chatId);
+
+    if (!session || !msg.from) return;
+
+    if (msg.text && msg.text.startsWith("/")) return;
+
+    if (session.step === "name") {
+      if (!msg.text || msg.text.length > 100) {
+        return bot.sendMessage(chatId, "أرسل اسماً صحيحاً للمنتج.");
+      }
+
+      session.product.name = msg.text;
+      session.step = "price";
+
+      return bot.sendMessage(chatId, "أرسل سعر المنتج بالجنيه السوداني:");
+    }
+
+    if (session.step === "price") {
+      const price = Number(msg.text);
+
+      if (!Number.isFinite(price) || price <= 0) {
+        return bot.sendMessage(chatId, "أرسل سعراً رقمياً صحيحاً.");
+      }
+
+      session.product.price = price;
+      session.step = "condition";
+
+      return bot.sendMessage(chatId,
+        "حدد حالة المنتج:\n1 - جديد\n2 - مستعمل"
+      );
+    }
+
+    if (session.step === "condition") {
+      if (msg.text !== "1" && msg.text !== "2") {
+        return bot.sendMessage(chatId, "أرسل 1 للجديد أو 2 للمستعمل.");
+      }
+
+      session.product.condition = msg.text === "1" ? "جديد" : "مستعمل";
+      session.step = "photo";
+
+      return bot.sendMessage(chatId,
+        "أرسل صورة المنتج الآن كصورة Telegram."
+      );
+    }
+
+    if (session.step === "photo") {
+      if (!msg.photo || !msg.photo.length) {
+        return bot.sendMessage(chatId, "أرسل صورة وليس نصاً.");
+      }
+
+      session.product.photo = msg.photo[msg.photo.length - 1].file_id;
+      session.product.id = Date.now();
+
+      products.push(session.product);
+      write("products.json", products);
+
+      sessions.delete(chatId);
+
+      return bot.sendMessage(chatId,
+        "✅ تمت إضافة المنتج بنجاح!\n\n" +
+        "الاسم: " + session.product.name + "\n" +
+        "السعر: " + session.product.price + " جنيه سوداني\n" +
+        "الحالة: " + session.product.condition + "\n" +
+        "رقم المنتج: " + session.product.id
+      );
+    }
+
+    if (session.step === "delete") {
+      const id = Number(msg.text);
+
+      if (!Number.isFinite(id)) {
+        return bot.sendMessage(chatId, "أرسل رقم المنتج الصحيح.");
+      }
+
+      const oldLength = products.length;
+      products = products.filter(p => p.id !== id);
+
+      if (products.length === oldLength) {
+        return bot.sendMessage(chatId, "لم يتم العثور على المنتج.");
+      }
+
+      write("products.json", products);
+      sessions.delete(chatId);
+
+      return bot.sendMessage(chatId, "✅ تم حذف المنتج بنجاح.");
+    }
+  });
+
+  bot.on("polling_error", error => {
+    console.error("Telegram polling error:", error.message);
   });
 }
 
 app.get("/api/products", (req, res) => {
-  res.json(products);
+  res.json(products.map(p => ({
+    id: p.id,
+    name: p.name,
+    price: p.price,
+    condition: p.condition,
+    image: "/api/products/" + p.id + "/image"
+  })));
+});
+
+app.get("/api/products/:id/image", async (req, res) => {
+  if (!bot) return res.sendStatus(404);
+
+  const product = products.find(
+    p => String(p.id) === req.params.id
+  );
+
+  if (!product || !product.photo) return res.sendStatus(404);
+
+  try {
+    const url = await bot.getFileLink(product.photo);
+    res.redirect(url);
+  } catch (error) {
+    res.sendStatus(404);
+  }
 });
 
 app.post("/api/orders", (req, res) => {
   const { name, phone, type, details } = req.body;
 
-  if (!name || !phone || !type || !details) {
+  if (
+    !name || !phone || !type || !details ||
+    typeof name !== "string" ||
+    typeof phone !== "string" ||
+    typeof type !== "string" ||
+    typeof details !== "string"
+  ) {
     return res.status(400).json({
       success: false,
-      message: "أكمل بيانات الطلب"
+      message: "يرجى إكمال بيانات الطلب."
     });
   }
 
   const order = {
     id: Date.now(),
-    name,
-    phone,
-    type,
-    details,
+    name: name.slice(0, 100),
+    phone: phone.slice(0, 30),
+    type: type.slice(0, 100),
+    details: details.slice(0, 1000),
     status: "جديد",
     date: new Date().toISOString()
   };
@@ -115,19 +311,19 @@ app.post("/api/orders", (req, res) => {
 
   if (bot && ADMIN_ID) {
     bot.sendMessage(ADMIN_ID,
-      "📦 طلب جديد في أسامة ستور\n\n" +
-      "رقم: " + order.id + "\n" +
-      "الاسم: " + name + "\n" +
-      "الهاتف: " + phone + "\n" +
-      "النوع: " + type + "\n" +
-      "التفاصيل: " + details
+      "📦 طلب جديد - OSAMA STORE\n\n" +
+      "رقم الطلب: " + order.id + "\n" +
+      "الاسم: " + order.name + "\n" +
+      "الهاتف: " + order.phone + "\n" +
+      "النوع: " + order.type + "\n" +
+      "التفاصيل: " + order.details
     ).catch(console.error);
   }
 
   res.json({
     success: true,
     orderId: order.id,
-    message: "تم إرسال الطلب"
+    message: "تم إرسال طلبك بنجاح."
   });
 });
 
